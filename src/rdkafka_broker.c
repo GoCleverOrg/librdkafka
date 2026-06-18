@@ -3808,6 +3808,15 @@ rd_kafka_broker_op_serve(rd_kafka_broker_t *rkb, rd_kafka_op_t *rko) {
                     rkb, rd_kafka_broker_destroy_error(rkb->rkb_rk), "%s",
                     "Decommissioning this broker");
 
+                /* If something is awaiting this coordinator to come up
+                 * then trigger the monitors so that rd_kafka_coord_req_fsm()
+                 * is triggered, which in turn will trigger a new coordinator
+                 * query. */
+                rd_kafka_broker_lock(rkb);
+                if (rd_atomic32_get(&rkb->rkb_persistconn.coord) > 0)
+                        rd_kafka_broker_trigger_monitors(rkb);
+                rd_kafka_broker_unlock(rkb);
+
                 rd_kafka_broker_prepare_destroy(rkb);
                 /* Release main thread reference here */
                 rd_kafka_broker_destroy(rkb);
@@ -6712,6 +6721,8 @@ void rd_kafka_broker_decommission(rd_kafka_t *rk,
                     rkb->rkb_ops,
                     rd_kafka_op_new(RD_KAFKA_OP_SHARE_SESSION_CLEAR));
         }
+
+        rd_kafka_coord_cache_evict(&rk->rk_coord_cache, rkb);
 
         /* Send op to trigger queue/io wake-up.
          * Broker thread will destroy this thread reference.
