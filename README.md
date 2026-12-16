@@ -1,3 +1,12 @@
+> **GoCleverOrg fork.** Branch `gc/v2.16.0-5512` is librdkafka v2.16.0 plus one
+> upstream fix, cherry-picked unchanged except for conflict placement:
+> [confluentinc/librdkafka#5512](https://github.com/confluentinc/librdkafka/pull/5512)
+> "Fix group coordinator rediscovery after broker decommission"
+> (issue [#5511](https://github.com/confluentinc/librdkafka/issues/5511)).
+> Without it, `rd_kafka_send_offsets_to_transaction()` can hang after a broker
+> restart. Nothing else differs from v2.16.0. Drop this fork once a librdkafka
+> release contains #5512.
+
 librdkafka - the Apache Kafka® C/C++ client library
 ===================================================
 
